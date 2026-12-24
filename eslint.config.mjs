@@ -1,8 +1,11 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import prettier from "eslint-config-prettier";
 
 export default defineConfig([
   ...nextVitals,
+  // Turns off ESLint rules that conflict with Prettier formatting; keep last
+  prettier,
   globalIgnores([
     ".next/**",
     "out/**",
