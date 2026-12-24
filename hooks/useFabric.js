@@ -14,7 +14,7 @@ const useFabric = (options) => {
         canvasRef.current.dispose();
       }
     },
-    [options]
+    [options],
   );
   return [callbackRef, canvasRef];
 };

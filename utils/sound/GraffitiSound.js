@@ -51,7 +51,7 @@ export class GraffitiSound {
     const octave = octaves[octaveIndex];
     const pitch = `${pitchClass}${octave}`;
     const shift = Interval.semitones(
-      Interval.distance(Samples.STAB2.note.name, pitch)
+      Interval.distance(Samples.STAB2.note.name, pitch),
     );
 
     // Spray density to note probablility
@@ -63,7 +63,7 @@ export class GraffitiSound {
     const seed = hash(group.seed);
     let play = el.ge(
       el.latch(this.metro, el.rand({ key: seed.toString() })),
-      density
+      density,
     );
     play = el.snapshot({ name: `${group.seed}:play` }, play, play);
 
@@ -80,9 +80,9 @@ export class GraffitiSound {
             shift: shift,
             mode: "trigger",
           },
-          play
-        )
-      )
+          play,
+        ),
+      ),
     );
 
     // Position to pan
@@ -142,16 +142,22 @@ export class GraffitiSound {
         const group = this.groups[seed]?.group;
         if (!group) return;
         const originalOpacity = group.opacity;
-        group.animate({ opacity: originalOpacity - 0.2 }, {
-          duration: 50,
-          onChange: () => group.canvas?.renderAll(),
-          onComplete: () => {
-            group.animate({ opacity: originalOpacity }, {
-              duration: 50,
-              onChange: () => group.canvas?.renderAll(),
-            });
+        group.animate(
+          { opacity: originalOpacity - 0.2 },
+          {
+            duration: 50,
+            onChange: () => group.canvas?.renderAll(),
+            onComplete: () => {
+              group.animate(
+                { opacity: originalOpacity },
+                {
+                  duration: 50,
+                  onChange: () => group.canvas?.renderAll(),
+                },
+              );
+            },
           },
-        });
+        );
       }
     });
   }

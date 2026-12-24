@@ -23,13 +23,13 @@ const Name = () => {
         [14, -90],
         [15, -90],
       ]),
-    []
+    [],
   );
   const fullName = "ryan taylor rose";
 
   const animateShortName = useCallback(() => {
     const letterEls = document.querySelectorAll(
-      "*[class*='rytrose-'],.non-rytrose"
+      "*[class*='rytrose-'],.non-rytrose",
     );
     anime.remove(letterEls);
     anime({
@@ -74,14 +74,14 @@ const Name = () => {
     (_) => {
       if (atLeastSm(window)) animateShortName();
     },
-    eventElement
+    eventElement,
   );
   useEventListener(
     "mouseleave",
     (_) => {
       if (atLeastSm(window)) animateFullName();
     },
-    eventElement
+    eventElement,
   );
   // When the screen is small, animate on touch
   useEventListener(
@@ -89,14 +89,14 @@ const Name = () => {
     (_) => {
       if (!atLeastSm(window)) animateShortName();
     },
-    eventElement
+    eventElement,
   );
   useEventListener(
     "touchend",
     (_) => {
       if (!atLeastSm(window)) animateFullName();
     },
-    eventElement
+    eventElement,
   );
 
   return (

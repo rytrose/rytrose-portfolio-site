@@ -22,7 +22,7 @@ const useGraffitiPalette = (colors, onClick) => {
       setSelected(i);
       onClick(color);
     },
-    [onClick]
+    [onClick],
   );
 
   const graffitiPalette = (

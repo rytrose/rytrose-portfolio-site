@@ -111,7 +111,7 @@ const Projects = () => {
                 <p className="italic">
                   <InlineLink
                     href={buildS3URL(
-                      "Establishing_Human-Robot_Trust_through_Music-Driven_Robotic_Emotion_Prosody_and_Gesture.pdf"
+                      "Establishing_Human-Robot_Trust_through_Music-Driven_Robotic_Emotion_Prosody_and_Gesture.pdf",
                     )}
                   >
                     Savery, Richard, Ryan Rose, and Gil Weinberg.

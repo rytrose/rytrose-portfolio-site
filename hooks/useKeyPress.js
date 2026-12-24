@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 const useKeyPress = (
   targetKey,
   onPressDown = () => {},
-  onPressUp = () => {}
+  onPressUp = () => {},
 ) => {
   // State for keeping track of whether key is pressed
   const [keyPressed, setKeyPressed] = useState(false);

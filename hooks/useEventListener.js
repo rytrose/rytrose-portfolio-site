@@ -26,7 +26,7 @@ const useEventListener = (eventName, handler, element) => {
         element.removeEventListener(eventName, eventListener);
       };
     },
-    [eventName, element] // Re-run if eventName or element changes
+    [eventName, element], // Re-run if eventName or element changes
   );
 };
 

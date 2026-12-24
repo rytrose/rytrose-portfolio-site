@@ -33,8 +33,8 @@ export const colorsForDate = (date) => {
     coordsToHex(
       hues[0],
       baseSaturation,
-      baseLightness * random(rng, 0.25, 0.75)
-    )
+      baseLightness * random(rng, 0.25, 0.75),
+    ),
   );
 
   // random shades
@@ -48,7 +48,7 @@ export const colorsForDate = (date) => {
   for (let i = 0; i < 2; i++) {
     const hue = remainingHues.splice(
       random(rng, 0, remainingHues.length - 1),
-      1
+      1,
     )[0];
     const saturation = random(rng, minSat, maxSat);
     const light = baseLightness + random(rng, 0, 10) + rangeLightness * i;
@@ -57,7 +57,7 @@ export const colorsForDate = (date) => {
   }
 
   colors.push(
-    coordsToHex(remainingHues[0], baseSaturation, rangeLightness + 10)
+    coordsToHex(remainingHues[0], baseSaturation, rangeLightness + 10),
   );
 
   return chroma.scale(colors).padding(0.175).mode("lab").colors(6);

@@ -9,7 +9,7 @@ if (!path) {
 
 try {
   getPlaiceholder(
-    `https://rytrose-personal-website.s3.amazonaws.com/portfolio-site${path}`
+    `https://rytrose-personal-website.s3.amazonaws.com/portfolio-site${path}`,
   ).then(({ base64 }) => console.log("placeholder:", base64));
 } catch (err) {
   console.error(`failed to generate placeholder: ${err}`);

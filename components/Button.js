@@ -16,7 +16,11 @@ const Button = ({
     : "";
   const underlineClasses = underline ? "underline" : "";
   return (
-    <button className={`outline-none ${disabled ? "cursor-not-allowed" : ""}`} onClick={onClick} disabled={disabled}>
+    <button
+      className={`outline-none ${disabled ? "cursor-not-allowed" : ""}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
       <span
         className={
           buttonClasses +

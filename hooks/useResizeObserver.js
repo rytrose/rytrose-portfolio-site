@@ -1,10 +1,7 @@
-import { useRef, useState, useLayoutEffect, useEffect } from 'react';
+import { useRef, useState, useLayoutEffect, useEffect } from "react";
 
 // See: https://github.com/carbon-design-system/carbon/pull/19351
-const useResizeObserver = ({
-  ref,
-  onResize,
-}) => {
+const useResizeObserver = ({ ref, onResize }) => {
   const [width, setWidth] = useState(-1);
   const [height, setHeight] = useState(-1);
   const entriesToHandle = useRef(null);
@@ -24,22 +21,22 @@ const useResizeObserver = ({
 
         const initialWidth =
           (ref.current?.offsetWidth ?? 0) -
-          (typeof refComputedStyle?.paddingLeft === 'string' &&
+          (typeof refComputedStyle?.paddingLeft === "string" &&
           refComputedStyle?.paddingLeft.length
             ? parseFloat(refComputedStyle?.paddingLeft)
             : 0) -
-          (typeof refComputedStyle?.paddingRight === 'string' &&
+          (typeof refComputedStyle?.paddingRight === "string" &&
           refComputedStyle?.paddingRight.length
             ? parseFloat(refComputedStyle?.paddingRight)
             : 0);
 
         const initialHeight =
           (ref.current?.offsetHeight ?? 0) -
-          (typeof refComputedStyle?.paddingTop === 'string' &&
+          (typeof refComputedStyle?.paddingTop === "string" &&
           refComputedStyle?.paddingTop.length
             ? parseFloat(refComputedStyle?.paddingTop)
             : 0) -
-          (typeof refComputedStyle?.paddingBottom === 'string' &&
+          (typeof refComputedStyle?.paddingBottom === "string" &&
           refComputedStyle?.paddingBottom.length
             ? parseFloat(refComputedStyle?.paddingBottom)
             : 0);

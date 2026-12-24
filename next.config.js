@@ -9,7 +9,7 @@ const nextConfig = {
         port: "",
         pathname: "/portfolio-site/**",
       },
-    ]
+    ],
   },
 };
 

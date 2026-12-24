@@ -37,7 +37,7 @@ class GraffitiBrush extends BaseBrush {
   }
 
   setBrushSize(value) {
-     // Don't update brush size if actively painting
+    // Don't update brush size if actively painting
     if (this.painting) return;
 
     const minRadius = 8;
@@ -49,7 +49,7 @@ class GraffitiBrush extends BaseBrush {
     const particleRadius = denormalizeToRange(
       value,
       maxParticleRadius,
-      minParticleRadius
+      minParticleRadius,
     );
 
     const minParticleRadiusDeviation = 0;
@@ -57,7 +57,7 @@ class GraffitiBrush extends BaseBrush {
     const denormalizedParticleRadiusDeviation = denormalizeToRange(
       value,
       minParticleRadiusDeviation,
-      maxParticleRadiusDeviation
+      maxParticleRadiusDeviation,
     );
     let particleRadiusDeviation = 0;
     if (value < 0.5) {
@@ -72,11 +72,11 @@ class GraffitiBrush extends BaseBrush {
     const denormalizedNumParticles = denormalizeToRange(
       value,
       minNumParticles,
-      maxNumParticles
+      maxNumParticles,
     );
     const numParticles = quantize(
       denormalizedNumParticles,
-      Array.from({ length: maxNumParticles }, (_, i) => i + 1)
+      Array.from({ length: maxNumParticles }, (_, i) => i + 1),
     );
 
     const minParticleOpacity = 0.25;
@@ -84,7 +84,7 @@ class GraffitiBrush extends BaseBrush {
     const particleOpacity = denormalizeToRange(
       value,
       maxParticleOpacity,
-      minParticleOpacity
+      minParticleOpacity,
     );
 
     this.rawNormalizedBrushSize = value;
@@ -123,10 +123,10 @@ class GraffitiBrush extends BaseBrush {
     const zoom = this.canvas.getZoom();
     const sceneW = Math.round(this.canvas.getWidth() / zoom);
     const sceneH = Math.round(this.canvas.getHeight() / zoom);
-    this._strokeEl = document.createElement('canvas');
+    this._strokeEl = document.createElement("canvas");
     this._strokeEl.width = sceneW;
     this._strokeEl.height = sceneH;
-    this._strokeCtx = this._strokeEl.getContext('2d');
+    this._strokeCtx = this._strokeEl.getContext("2d");
 
     // Create and persist new spray
     const spray = this.addSpray(pointer);
@@ -267,7 +267,12 @@ class GraffitiBrush extends BaseBrush {
     const zoom = this.canvas.getZoom();
     const sceneWidth = this.canvas.getWidth() / zoom;
     const sceneHeight = this.canvas.getHeight() / zoom;
-    return pointer.x < 0 || pointer.x > sceneWidth || pointer.y < 0 || pointer.y > sceneHeight;
+    return (
+      pointer.x < 0 ||
+      pointer.x > sceneWidth ||
+      pointer.y < 0 ||
+      pointer.y > sceneHeight
+    );
   }
 
   addSpray(pointer) {
@@ -278,13 +283,13 @@ class GraffitiBrush extends BaseBrush {
         pointer,
         this.radius,
         this.rng.next(),
-        this.rng.next()
+        this.rng.next(),
       );
       let point = new Point(x, y);
       point.radius = randomRadius(
         this.particleRadius,
         this.particleRadiusDeviation,
-        this.rng.next()
+        this.rng.next(),
       );
       paint += Math.PI * Math.pow(point.radius, 2);
       point.pX = pointer.x;
@@ -318,4 +323,4 @@ class GraffitiBrush extends BaseBrush {
 
 export default GraffitiBrush;
 
-classRegistry.setClass(GraffitiBrush, 'graffitiBrush');
+classRegistry.setClass(GraffitiBrush, "graffitiBrush");

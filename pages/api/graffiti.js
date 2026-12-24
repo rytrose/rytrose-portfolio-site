@@ -33,7 +33,7 @@ const getCurrentState = async () => {
       new GetObjectCommand({
         Bucket: BUCKET_NAME,
         Key: PREFIX + "/graffiti.yaml.enc",
-      })
+      }),
     );
     const encYamlString = await readStreamToString(Body);
     const loadedState = yaml.load(decompressFromUTF16(encYamlString));
@@ -54,7 +54,7 @@ const updateState = async (state) => {
         Bucket: BUCKET_NAME,
         Key: PREFIX + "/graffiti.yaml.enc",
         Body: compressToUTF16(yaml.dump(state)),
-      })
+      }),
     );
   } catch (e) {
     console.error(e);

@@ -7,21 +7,24 @@ class GraffitiParticle extends Circle {
   constructor(options = {}) {
     // Capture paintOpacity before super call overrides opacity to 1.
     // New groups pass paintOpacity explicitly; old groups pass opacity (the original value).
-    const paintOpacity = options.paintOpacity !== undefined
-      ? options.paintOpacity
-      : options.opacity !== undefined ? options.opacity : 1;
+    const paintOpacity =
+      options.paintOpacity !== undefined
+        ? options.paintOpacity
+        : options.opacity !== undefined
+          ? options.opacity
+          : 1;
 
     super({
       ...options,
       opacity: 1, // Fabric's globalAlpha must be 1 — gradient carries the alpha
       selectable: false,
-      hoverCursor: "auto"
+      hoverCursor: "auto",
     });
 
     this.pX = options.pX || 0;
     this.pY = options.pY || 0;
     this._paintOpacity = paintOpacity;
-    this._fill = null;    // cached fill value
+    this._fill = null; // cached fill value
     this._fillRGB = null; // cached [r, g, b]
   }
 
@@ -62,4 +65,4 @@ class GraffitiParticle extends Circle {
 
 export default GraffitiParticle;
 
-classRegistry.setClass(GraffitiParticle, 'graffitiParticle');
+classRegistry.setClass(GraffitiParticle, "graffitiParticle");

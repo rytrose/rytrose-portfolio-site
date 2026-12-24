@@ -57,7 +57,7 @@ class GraffitiGroup extends Group {
       height: object.height,
       fill: object.fill,
       originX: object.originX,
-      originY: object.originY
+      originY: object.originY,
     };
     return toObject;
   }
@@ -77,11 +77,17 @@ class GraffitiGroup extends Group {
     // In Fabric v7 the default changed to "center", so left/top are the bounding box center.
     // Old data has no originX stored (undefined → treat as "left"); new data stores it explicitly.
     const isCenterOrigin = object.originX === "center";
-    const groupCenterX = isCenterOrigin ? object.left : object.left + object.width / 2;
-    const groupCenterY = isCenterOrigin ? object.top : object.top + object.height / 2;
+    const groupCenterX = isCenterOrigin
+      ? object.left
+      : object.left + object.width / 2;
+    const groupCenterY = isCenterOrigin
+      ? object.top
+      : object.top + object.height / 2;
 
     // Select distribution: new groups use Gaussian (denser center), old groups keep uniform
-    const positionFn = object.gaussianDistribution ? randomXYGaussian : randomXY;
+    const positionFn = object.gaussianDistribution
+      ? randomXYGaussian
+      : randomXY;
 
     // New groups have paintOpacity; old groups only have particleOpacity (the Fabric opacity)
     const isNewGroup = object.paintOpacity !== undefined;
@@ -92,7 +98,7 @@ class GraffitiGroup extends Group {
           { x: spray.pX, y: spray.pY },
           object.brushRadius,
           rng.next(),
-          rng.next()
+          rng.next(),
         );
         reconstructedObjects.push({
           type: "graffitiParticle",
@@ -109,7 +115,7 @@ class GraffitiGroup extends Group {
           radius: randomRadius(
             object.particleRadius,
             object.particleRadiusDeviation,
-            rng.next()
+            rng.next(),
           ),
           ...spray,
         });
@@ -119,13 +125,12 @@ class GraffitiGroup extends Group {
     const group = super.fromObject({
       ...object,
       type: GraffitiGroup.type,
-      objects: reconstructedObjects
+      objects: reconstructedObjects,
     });
     return group;
   }
-
-};
+}
 
 export default GraffitiGroup;
 
-classRegistry.setClass(GraffitiGroup, 'graffitiGroup');
+classRegistry.setClass(GraffitiGroup, "graffitiGroup");

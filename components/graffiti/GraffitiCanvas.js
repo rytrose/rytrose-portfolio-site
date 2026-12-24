@@ -7,7 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {Slider, SliderThumb, SliderTrack} from 'react-aria-components'
+import { Slider, SliderThumb, SliderTrack } from "react-aria-components";
 import { compressToUTF16, decompressFromUTF16 } from "lz-string";
 import Modal from "../Modal";
 import useResizeObserver from "../../hooks/useResizeObserver";
@@ -66,7 +66,7 @@ const GraffitiCanvas = () => {
   const colorPalette = useSyncExternalStore(
     subscribeNoop,
     getColorPalette,
-    getColorPaletteServer
+    getColorPaletteServer,
   );
 
   // Paint bar color: the selected color, or the palette's first color until
@@ -111,7 +111,7 @@ const GraffitiCanvas = () => {
       isDrawingMode: true,
       freeDrawingCursor: "none",
     }),
-    []
+    [],
   );
   const [canvasElRef, fabricCanvasRef] = useFabric(fabricOptions);
 
@@ -146,7 +146,7 @@ const GraffitiCanvas = () => {
       canvas.setDimensions({ width, height });
       canvas.setViewportTransform([zoom, 0, 0, zoom, 0, 0]);
     },
-    [fabricCanvasRef]
+    [fabricCanvasRef],
   );
 
   // Calls the canvas resizing callback whenever the canvas div's size changes
@@ -168,7 +168,7 @@ const GraffitiCanvas = () => {
       originX: "center",
       originY: "center",
       excludeFromExport: true,
-    })
+    }),
   );
 
   // Sets up the canvas event handlers
@@ -215,7 +215,7 @@ const GraffitiCanvas = () => {
     const updateAudioForGroups = (eventType) => {
       return (e) => {
         if (e.target.type === "graffitigroup") {
-          const groups = canvas.getObjects("graffitiGroup");          
+          const groups = canvas.getObjects("graffitiGroup");
           // Update the current sound
           sound.updateGroups(eventType, e.target, groups);
         }
@@ -277,7 +277,7 @@ const GraffitiCanvas = () => {
     (paint) => {
       visitorDispatch({ type: "setPaint", paint: paint });
     },
-    [visitorDispatch]
+    [visitorDispatch],
   );
 
   // Stores the last time paint was used to determine the current
@@ -321,7 +321,7 @@ const GraffitiCanvas = () => {
         setBrushSize(value);
       }
     },
-    [fabricCanvasRef, cursorRef]
+    [fabricCanvasRef, cursorRef],
   );
 
   // Updates the brush color
@@ -333,7 +333,7 @@ const GraffitiCanvas = () => {
       brush.color = color;
       setSelectedColor(color);
     },
-    [fabricCanvasRef]
+    [fabricCanvasRef],
   );
 
   // Graffiti palette component
@@ -371,7 +371,7 @@ const GraffitiCanvas = () => {
       const newPaint = Math.min(
         lastPainted.paint +
           (MAX_PAINT / TOTAL_REFILL_TIME_MS) * (Date.now() - lastPainted.t),
-        MAX_PAINT
+        MAX_PAINT,
       );
       updatePaint(newPaint);
     }, REFILL_INTERVAL_MS);
@@ -417,24 +417,30 @@ const GraffitiCanvas = () => {
   }, [fabricCanvasRef, visitorRef, stackRef, updatePaint]);
 
   useKeyPress(
-    useCallback((e) => {
-      return (
-        e.code === "KeyZ" &&
-        !e.shiftKey &&
-        ((isMac && e.metaKey) || (!isMac && e.ctrlKey))
-      );
-    }, [isMac]),
-    undo
+    useCallback(
+      (e) => {
+        return (
+          e.code === "KeyZ" &&
+          !e.shiftKey &&
+          ((isMac && e.metaKey) || (!isMac && e.ctrlKey))
+        );
+      },
+      [isMac],
+    ),
+    undo,
   );
   useKeyPress(
-    useCallback((e) => {
-      return (
-        e.code === "KeyZ" &&
-        e.shiftKey &&
-        ((isMac && e.metaKey) || (!isMac && e.ctrlKey))
-      );
-    }, [isMac]),
-    redo
+    useCallback(
+      (e) => {
+        return (
+          e.code === "KeyZ" &&
+          e.shiftKey &&
+          ((isMac && e.metaKey) || (!isMac && e.ctrlKey))
+        );
+      },
+      [isMac],
+    ),
+    redo,
   );
 
   // Sets up brush sizing keys, brush won't resize if painting
@@ -442,13 +448,13 @@ const GraffitiCanvas = () => {
     "KeyA",
     useCallback(() => {
       onBrushResize(Math.max(brushSize - 0.05, 0));
-    }, [brushSize, onBrushResize])
+    }, [brushSize, onBrushResize]),
   );
   useKeyPress(
     "KeyD",
     useCallback(() => {
       onBrushResize(Math.min(brushSize + 0.05, 1));
-    }, [brushSize, onBrushResize])
+    }, [brushSize, onBrushResize]),
   );
 
   // Saves the current changes to the canvas
@@ -480,7 +486,12 @@ const GraffitiCanvas = () => {
     <div className="flex flex-col -mt-8 -mb-8 h-[calc(100vh-98px)] pb-4">
       <div className="flex justify-between mt-4 mb-[-10px]">
         <div className={"w-[42px]"}></div>
-        <Button className="font-serif rounded-xl" border onClick={commitChanges} disabled={!changesStaged}>
+        <Button
+          className="font-serif rounded-xl"
+          border
+          onClick={commitChanges}
+          disabled={!changesStaged}
+        >
           submit
         </Button>
         <div className="relative">
@@ -552,7 +563,10 @@ const GraffitiCanvas = () => {
           </Button>
         </div>
       </div>
-      <div ref={divRef} className="flex grow min-h-0 justify-center overflow-hidden">
+      <div
+        ref={divRef}
+        className="flex grow min-h-0 justify-center overflow-hidden"
+      >
         <canvas
           className="border border-slate-200"
           ref={canvasElRef}

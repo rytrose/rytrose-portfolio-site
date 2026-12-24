@@ -26,7 +26,7 @@ const Nav = ({ children }) => {
         mobileMenuInput.current.checked = false;
       }
     },
-    [hamburgerInput]
+    [hamburgerInput],
   );
 
   // Detect changes in window size to collapse mobile menu if hiding for desktop
@@ -79,7 +79,7 @@ const Nav = ({ children }) => {
         menu.classList.toggle("h-0", false);
       }
     },
-    mobileMenuElement
+    mobileMenuElement,
   );
 
   // When mobile menu is closed, minimize height and make invisible
@@ -93,7 +93,7 @@ const Nav = ({ children }) => {
         menu.classList.toggle("h-0", true);
       }
     },
-    mobileMenuElement
+    mobileMenuElement,
   );
 
   return (
