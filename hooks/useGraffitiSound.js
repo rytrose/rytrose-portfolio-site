@@ -7,7 +7,8 @@ const useGraffitiSound = () => {
     await soundRef.current.start();
   }, [soundRef]);
   useEffect(() => {
-    return () => soundRef.current.stop();
+    const sound = soundRef.current;
+    return () => sound.stop();
   }, [soundRef]);
   return [soundRef, startSound];
 };

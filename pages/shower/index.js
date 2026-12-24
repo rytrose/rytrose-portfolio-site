@@ -23,7 +23,7 @@ const Shower = () => {
 
       <div className="flex flex-col items-center gap-4">
         <h2 className="font-serif text-2xl text-center">Parking</h2>
-        <p className="font-sans text-md text-center">The parents-to-be live on a small circle, so you'll park nearby and walk a few minutes to their house.<br />See the map below for the best places to park. Set your GPS destination to "Walsh Middle School".</p>
+        <p className="font-sans text-md text-center">The parents-to-be live on a small circle, so you&apos;ll park nearby and walk a few minutes to their house.<br />See the map below for the best places to park. Set your GPS destination to &quot;Walsh Middle School&quot;.</p>
         <div className="inline-flex overflow-hidden rounded-3xl">
           <S3Image
             path="/PARTY MAP-cropped.png"

@@ -52,7 +52,7 @@ const useResizeObserver = ({
       return;
     }
     getInitialSize();
-  }, [width, height]);
+  }, [ref, width, height]);
 
   useLayoutEffect(() => {
     if (!ref?.current) {
@@ -88,7 +88,7 @@ const useResizeObserver = ({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [ref]);
   return { width, height };
 };
 

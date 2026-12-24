@@ -71,10 +71,12 @@ const Nav = ({ children }) => {
   useEventListener(
     "transitionstart",
     (e) => {
-      if (e.target == mobileMenuElement && mobileMenuInput.current.checked) {
-        mobileMenuElement.style.visibility = "visible";
-        mobileMenuElement.classList.toggle("h-screen", true);
-        mobileMenuElement.classList.toggle("h-0", false);
+      // e.currentTarget is mobileMenuElement (the element the listener is on)
+      const menu = e.currentTarget;
+      if (e.target === menu && mobileMenuInput.current.checked) {
+        menu.style.visibility = "visible";
+        menu.classList.toggle("h-screen", true);
+        menu.classList.toggle("h-0", false);
       }
     },
     mobileMenuElement
@@ -84,10 +86,11 @@ const Nav = ({ children }) => {
   useEventListener(
     "transitionend",
     (e) => {
-      if (e.target == mobileMenuElement && !mobileMenuInput.current.checked) {
-        mobileMenuElement.style.visibility = "hidden";
-        mobileMenuElement.classList.toggle("h-screen", false);
-        mobileMenuElement.classList.toggle("h-0", true);
+      const menu = e.currentTarget;
+      if (e.target === menu && !mobileMenuInput.current.checked) {
+        menu.style.visibility = "hidden";
+        menu.classList.toggle("h-screen", false);
+        menu.classList.toggle("h-0", true);
       }
     },
     mobileMenuElement

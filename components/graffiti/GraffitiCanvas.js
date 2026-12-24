@@ -1,5 +1,12 @@
 import { Circle } from "fabric";
-import { useEffect, useRef, useCallback, useMemo, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {Slider, SliderThumb, SliderTrack} from 'react-aria-components'
 import { compressToUTF16, decompressFromUTF16 } from "lz-string";
 import Modal from "../Modal";
@@ -23,6 +30,20 @@ const TOTAL_REFILL_TIME_MS =
     : 10 * 60 * 1000; // 10 minutes
 const REFILL_INTERVAL_MS = 1000 / 60;
 
+// Browser-only values read with useSyncExternalStore so the server render
+// (and hydration) uses the fallback, then the client re-renders with the real
+// value. Neither value changes while the page is open, so subscribe is a no-op.
+const subscribeNoop = () => () => {};
+const getIsMac = () => window.navigator.platform.indexOf("Mac") === 0;
+const getIsMacServer = () => false;
+// Cached so the snapshot is referentially stable across renders. Computed once
+// per page load, from the visitor's local date.
+let clientColorPalette;
+const getColorPalette = () =>
+  (clientColorPalette ??= colorsForDate(new Date()));
+const EMPTY_PALETTE = [];
+const getColorPaletteServer = () => EMPTY_PALETTE;
+
 const GraffitiCanvas = () => {
   // Modal state
   const [showModal, setShowModal] = useState(true);
@@ -42,10 +63,16 @@ const GraffitiCanvas = () => {
   const [canRedo, setCanRedo] = useState(false);
 
   // Colors for the day
-  const [colorPalette, setColorPalette] = useState([]);
+  const colorPalette = useSyncExternalStore(
+    subscribeNoop,
+    getColorPalette,
+    getColorPaletteServer
+  );
 
-  // Paint bar color
-  const [paintColor, setPaintColor] = useState("#000000");
+  // Paint bar color: the selected color, or the palette's first color until
+  // one is picked
+  const [selectedColor, setSelectedColor] = useState(null);
+  const paintColor = selectedColor ?? colorPalette[0] ?? "#000000";
 
   // Brush size
   const [brushSize, setBrushSize] = useState(0.5);
@@ -54,10 +81,7 @@ const GraffitiCanvas = () => {
   const tailWindSm = useTailwindBreakpoint("sm");
 
   // Platform detection for keyboard differences
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => {
-    setIsMac(window.navigator.platform.indexOf("Mac") === 0);
-  }, []);
+  const isMac = useSyncExternalStore(subscribeNoop, getIsMac, getIsMacServer);
 
   // Ping the info button to draw attention
   useEffect(() => {
@@ -66,11 +90,6 @@ const GraffitiCanvas = () => {
     // Stop the animation after a while if the info button hasn't been clicked
     const t = setTimeout(() => setShowInfoPulse(false), 30000);
     return () => clearTimeout(t);
-  }, []);
-
-  // Set the current day's colors on the client
-  useEffect(() => {
-    setColorPalette(colorsForDate(new Date()));
   }, []);
 
   // Update visitor paint to max paint if unset
@@ -281,7 +300,6 @@ const GraffitiCanvas = () => {
     const newSize = brush.setBrushSize(0.5);
     cursorRef.current.set({ radius: newSize });
     brush.color = colorPalette[0];
-    setPaintColor(colorPalette[0]);
     canvas.freeDrawingBrush = brush;
   }, [
     fabricCanvasRef,
@@ -313,7 +331,7 @@ const GraffitiCanvas = () => {
       if (!canvas) return;
       const brush = canvas.freeDrawingBrush;
       brush.color = color;
-      setPaintColor(color);
+      setSelectedColor(color);
     },
     [fabricCanvasRef]
   );

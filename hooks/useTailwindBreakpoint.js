@@ -6,7 +6,6 @@ const resolvedTailwindConfig = resolveConfig(tailwindConfig);
 
 const useTailwindBreakpoint = (breakpoint) => {
   const [innerWidth, setInnerWidth] = useState(0);
-  const [isPastBreakpoint, setIsPastBreakpoint] = useState(false);
 
   useEffect(() => {
     const onResize = () => setInnerWidth(window.innerWidth);
@@ -16,14 +15,11 @@ const useTailwindBreakpoint = (breakpoint) => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    const value = resolvedTailwindConfig.theme.screens[breakpoint];
-    if (!value) return;
-    const px = +value.slice(0, value.indexOf("px"));
-    setIsPastBreakpoint(innerWidth >= px);
-  }, [breakpoint, innerWidth]);
-
-  return isPastBreakpoint;
+  // Derived during render; innerWidth is 0 until the client measures it
+  const value = resolvedTailwindConfig.theme.screens[breakpoint];
+  if (!value) return false;
+  const px = +value.slice(0, value.indexOf("px"));
+  return innerWidth >= px;
 };
 
 export default useTailwindBreakpoint;
