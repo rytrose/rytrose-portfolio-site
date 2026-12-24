@@ -1,10 +1,29 @@
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import { MathUtils } from "three";
 
-const Box = () => {
+const Box = ({
+  size = 2,
+  color = "purple",
+  transparent = true,
+  opacity = 0.5,
+  children,
+  ...props
+}) => {
+  const ref = useRef();
+  useFrame((state, delta) => {
+    ref.current.rotation.y += MathUtils.degToRad(5) * delta;
+  });
+
   return (
-    <mesh>
-      <boxGeometry args={[2, 2, 2]} />
-      <meshBasicMaterial />
+    <mesh ref={ref} {...props}>
+      <boxGeometry args={[size, size, size]} />
+      <meshStandardMaterial
+        transparent={transparent}
+        opacity={opacity}
+        color={color}
+      />
+      {children}
     </mesh>
   );
 };
@@ -24,7 +43,28 @@ const GraffitiCanvas3d = () => {
         dpr={[1, 2]}
       >
         <color attach="background" args={["skyblue"]} />
-        <Box />
+        <directionalLight
+          color={"white"}
+          intensity={8}
+          position={[10, 10, 10]}
+        />
+        <Box
+          position={[0, 0, 0]}
+          rotation={[Math.PI / 4, Math.PI / 4, Math.PI / 4]}
+        />
+        <Box
+          color="green"
+          scale={2}
+          position={[3, 1, -5]}
+          rotation={[0.0, 0.0, Math.PI / 4]}
+        >
+          <Box
+            scale={0.5}
+            position={[0, 0, 1.4]}
+            rotation={[Math.PI / 4, Math.PI / 4, 0]}
+            color="red"
+          />
+        </Box>
       </Canvas>
     </div>
   );
