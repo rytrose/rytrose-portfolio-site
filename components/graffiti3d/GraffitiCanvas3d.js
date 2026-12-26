@@ -1,6 +1,8 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useRef } from "react";
-import { MathUtils } from "three";
+import { MathUtils, TextureLoader } from "three";
+
+const brickTextureDir = "/textures/narrowbricks";
 
 const Box = ({
   size = 2,
@@ -15,17 +17,24 @@ const Box = ({
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     meshRef.current.rotation.y += MathUtils.degToRad(10) * delta;
-    matRef.current.color.setHSL((t / 10) % 1, 0.8, 0.5);
   });
+  const [albedo, ao, normal, roughness] = useLoader(TextureLoader, [
+    `${brickTextureDir}/albedo.webp`,
+    `${brickTextureDir}/ao.webp`,
+    `${brickTextureDir}/normal-dx.webp`,
+    `${brickTextureDir}/roughness.webp`,
+  ]);
 
   return (
     <mesh ref={meshRef} {...props}>
       <boxGeometry args={[size, size, size]} />
       <meshStandardMaterial
         ref={matRef}
-        transparent={transparent}
-        opacity={opacity}
-        color={color}
+        map={albedo}
+        aoMap={ao}
+        normalMap={normal}
+        normalScale={[1, -1]}
+        roughnessMap={roughness}
       />
       {children}
     </mesh>
