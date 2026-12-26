@@ -1,6 +1,7 @@
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import { MathUtils, TextureLoader } from "three";
+import { MathUtils, RepeatWrapping } from "three";
 
 const brickTextureDir = "/textures/narrowbricks";
 
@@ -18,23 +19,28 @@ const Box = ({
     const t = state.clock.elapsedTime;
     meshRef.current.rotation.y += MathUtils.degToRad(10) * delta;
   });
-  const [albedo, ao, normal, roughness] = useLoader(TextureLoader, [
-    `${brickTextureDir}/albedo.webp`,
-    `${brickTextureDir}/ao.webp`,
-    `${brickTextureDir}/normal-dx.webp`,
-    `${brickTextureDir}/roughness.webp`,
-  ]);
+  const textureMaps = useTexture(
+    {
+      map: `${brickTextureDir}/albedo.webp`,
+      aoMap: `${brickTextureDir}/ao.webp`,
+      normalMap: `${brickTextureDir}/normal-dx.webp`,
+      roughnessMap: `${brickTextureDir}/roughness.webp`,
+    },
+    (textures) => {
+      textures.map((t) => {
+        t.wrapS = t.wrapT = RepeatWrapping;
+        t.repeat.set(2, 2);
+      });
+    },
+  );
 
   return (
     <mesh ref={meshRef} {...props}>
       <boxGeometry args={[size, size, size]} />
       <meshStandardMaterial
         ref={matRef}
-        map={albedo}
-        aoMap={ao}
-        normalMap={normal}
+        {...textureMaps}
         normalScale={[1, -1]}
-        roughnessMap={roughness}
       />
       {children}
     </mesh>
