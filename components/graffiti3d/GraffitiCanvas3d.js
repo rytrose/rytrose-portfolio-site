@@ -10,15 +10,19 @@ const Box = ({
   children,
   ...props
 }) => {
-  const ref = useRef();
+  const meshRef = useRef();
+  const matRef = useRef();
   useFrame((state, delta) => {
-    ref.current.rotation.y += MathUtils.degToRad(5) * delta;
+    const t = state.clock.elapsedTime;
+    meshRef.current.rotation.y += MathUtils.degToRad(10) * delta;
+    matRef.current.color.setHSL((t / 10) % 1, 0.8, 0.5);
   });
 
   return (
-    <mesh ref={ref} {...props}>
+    <mesh ref={meshRef} {...props}>
       <boxGeometry args={[size, size, size]} />
       <meshStandardMaterial
+        ref={matRef}
         transparent={transparent}
         opacity={opacity}
         color={color}
