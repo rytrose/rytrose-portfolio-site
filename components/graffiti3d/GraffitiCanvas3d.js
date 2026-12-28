@@ -65,8 +65,14 @@ const GraffitiCanvas3d = () => {
         <color attach="background" args={["skyblue"]} />
         <directionalLight
           color={"white"}
-          intensity={8}
+          intensity={4}
           position={[10, 10, 10]}
+        />
+        <hemisphereLight
+          color={"white"}
+          groundColor={"darkgray"}
+          intensity={1}
+          position={[1, 0, 0]}
         />
         <Box
           position={[0, 0, 0]}
