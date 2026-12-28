@@ -1,4 +1,4 @@
-import { useTexture } from "@react-three/drei";
+import { OrbitControls, useTexture } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, RepeatWrapping } from "three";
@@ -61,6 +61,7 @@ const GraffitiCanvas3d = () => {
         camera={{ fov: 35, near: 0.1, far: 100, position: [0, 0, 10] }}
         dpr={[1, 2]}
       >
+        <OrbitControls makeDefault />
         <color attach="background" args={["skyblue"]} />
         <directionalLight
           color={"white"}
