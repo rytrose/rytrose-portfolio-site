@@ -23,16 +23,3 @@ export const randomXYGaussian = (pointer, radius, rn1, rn2) => {
 export const randomRadius = (r, variation, rn) => {
   return r + variation * rn;
 };
-
-// Resolves any CSS color string to [r, g, b] by rendering a single pixel.
-// Browser-only. Call once per color value and cache the result.
-export const parseCSSColorToRGB = (cssColor) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1;
-  canvas.height = 1;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = cssColor;
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-  return [r, g, b];
-};

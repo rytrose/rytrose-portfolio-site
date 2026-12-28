@@ -1,5 +1,5 @@
 import { classRegistry, Circle } from "fabric";
-import { parseCSSColorToRGB } from "../utils";
+import chroma from "chroma-js";
 
 class GraffitiParticle extends Circle {
   static type = "graffitiParticle";
@@ -35,7 +35,10 @@ class GraffitiParticle extends Circle {
     // Lazy-parse fill color to RGB (once per fill value change)
     if (this.fill !== this._fill) {
       this._fill = this.fill;
-      this._fillRGB = parseCSSColorToRGB(this.fill);
+      // Invalid colors fall back to black
+      this._fillRGB = chroma.valid(this.fill)
+        ? chroma(this.fill).rgb()
+        : [0, 0, 0];
     }
     const [red, green, blue] = this._fillRGB;
 

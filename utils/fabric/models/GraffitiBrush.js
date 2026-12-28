@@ -1,7 +1,8 @@
 import { classRegistry, BaseBrush, Point } from "fabric";
 import Prando from "prando";
 import { denormalizeToRange, quantize } from "../../normalize";
-import { randomXYGaussian, randomRadius, parseCSSColorToRGB } from "../utils";
+import chroma from "chroma-js";
+import { randomXYGaussian, randomRadius } from "../utils";
 import GraffitiGroup from "./GraffitiGroup";
 import GraffitiParticle from "./GraffitiParticle";
 
@@ -225,7 +226,10 @@ class GraffitiBrush extends BaseBrush {
   render(spray) {
     // Lazy-parse color to RGB for gradient construction (once per color value)
     if (this.color !== this._cachedColor) {
-      this._cachedColorRGB = parseCSSColorToRGB(this.color);
+      // Invalid colors fall back to black
+      this._cachedColorRGB = chroma.valid(this.color)
+        ? chroma(this.color).rgb()
+        : [0, 0, 0];
       this._cachedColor = this.color;
     }
     const [r, g, b] = this._cachedColorRGB;
