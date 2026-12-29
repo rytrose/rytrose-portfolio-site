@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Keeps public/pixelsound/ (the committed WASM build) in step with the
-# pixelsound submodule commit being committed. When they differ, rebuilds
-# from the submodule and stages the result into this commit.
+# Checks the pixelsound submodule commit being committed:
+# - When the pointer changes, the commit must be pushed to pixelsound's
+#   remote, or Vercel (and anyone cloning) can't fetch the submodule.
+# - Keeps public/pixelsound/ (the committed WASM build) in step with it.
+#   When they differ, rebuilds from the submodule and stages the result into
+#   this commit.
 # Bypass once with: git commit --no-verify
 set -euo pipefail
 
@@ -29,6 +32,23 @@ expected="$(in_submodule git describe --always "$staged_sha" 2>/dev/null || true
 if [[ -z "$expected" ]]; then
   echo "pre-commit: commit $staged_sha is not in the pixelsound submodule; fetch it there first." >&2
   exit 1
+fi
+
+# When the pointer changes, require the commit to be on a remote branch.
+# Checks the local remote-tracking refs first, and fetches only if that
+# fails (e.g. it was pushed from another clone).
+head_pointer="$(git ls-tree HEAD -- pixelsound 2>/dev/null | awk '{ print $3 }')"
+if [[ "$staged_sha" != "$head_pointer" ]]; then
+  is_pushed() { [[ -n "$(in_submodule git branch --remotes --contains "$staged_sha" 2>/dev/null)" ]]; }
+  if ! is_pushed; then
+    echo "pre-commit: pixelsound $expected isn't on a remote branch that this clone knows of; fetching to check."
+    in_submodule git fetch --quiet origin || true
+  fi
+  if ! is_pushed; then
+    echo "pre-commit: pixelsound $expected hasn't been pushed, so Vercel (and anyone cloning) couldn't fetch it." >&2
+    echo "pre-commit: push it from pixelsound/ (e.g. git -C pixelsound push), then commit again." >&2
+    exit 1
+  fi
 fi
 built="$(git show :public/pixelsound/VERSION 2>/dev/null | tr -d '[:space:]' || true)"
 [[ "$built" == "$expected" ]] && exit 0

@@ -29,7 +29,7 @@ Visitor state (paint color, brush settings) is persisted in localStorage via `ho
 `/pixelsound` runs [pixelsound](https://github.com/rytrose/pixelsound), a Go program compiled to WebAssembly that turns image pixels into sound. Its source is the git submodule `pixelsound/` (clone with `--recursive`, or run `git submodule update --init`); its JS API is documented in `pixelsound/README.md`.
 
 - The build in `public/pixelsound/` (`pixelsound.wasm`, the matching `wasm_exec.js`, `VERSION`) is **committed**, so Vercel needs no Go. `npm run build:pixelsound` rebuilds it (needs Go).
-- `.githooks/pre-commit` (enabled by `npm install` via `core.hooksPath`) rebuilds and stages it whenever the committed submodule pointer doesn't match `VERSION`, and refuses if the submodule checkout is dirty or isn't the staged commit. `predev` only warns.
+- `.githooks/pre-commit` (enabled by `npm install` via `core.hooksPath`) rebuilds and stages it whenever the committed submodule pointer doesn't match `VERSION`, and refuses if the submodule checkout is dirty or isn't the staged commit. When the pointer changes, it also refuses a pixelsound commit that isn't on a remote branch (it fetches once to check), since Vercel couldn't fetch it. `predev` only warns.
 - To change pixelsound: edit in `pixelsound/` (`git switch master` first: submodules start detached), commit and push there, then `git add pixelsound` and commit here.
 - `utils/pixelsound.js` loads the runtime once per page load (it can't be restarted) and prepares images; `components/pixelsound/PixelsoundPlayer.js` owns the canvas, input and drawing. Audio starts only from a click (`pixelsound.init()`).
 

@@ -298,7 +298,8 @@ const PixelsoundPlayer = () => {
     const [x, y] = fractionalPoint(e);
     play(() =>
       playMode === PLAY_MODE.HOVER
-        ? ps.playAt(x, y)
+        ? // A click or tap replays the pixel, even the one already playing.
+          ps.playAt(x, y, true)
         : ps.traverseFrom(x, y, playMode),
     );
   };
