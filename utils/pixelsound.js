@@ -129,3 +129,48 @@ export const defaultImage = async () => {
   const bytes = await canvasToBytes(canvas);
   return { bitmap: await createImageBitmap(canvas), bytes };
 };
+
+// Sample rate audio is decoded at for its waveform: low, to keep memory down
+// (a 6 minute stereo file is about 23 MB at this rate), but plenty to show
+// its loudness over time.
+const WAVEFORM_SAMPLE_RATE = 8000;
+// Number of peaks computed for a waveform; drawing scales them to fit.
+const WAVEFORM_PEAKS = 2048;
+
+/**
+ * Computes an audio file's waveform, using the browser's own decoder (much
+ * faster than decoding in WebAssembly). Resolves to a Float32Array of
+ * WAVEFORM_PEAKS peak levels from 0 to 1, normalized so the loudest is 1.
+ * Rejects if the browser can't decode the format.
+ */
+export const audioPeaks = async (bytes) => {
+  // decodeAudioData takes ownership of its buffer, so decode a copy.
+  const context = new OfflineAudioContext(1, 1, WAVEFORM_SAMPLE_RATE);
+  const audio = await context.decodeAudioData(bytes.slice().buffer);
+  const channels = Array.from({ length: audio.numberOfChannels }, (_, c) =>
+    audio.getChannelData(c),
+  );
+  const length = audio.length;
+  const peaks = new Float32Array(WAVEFORM_PEAKS);
+  let loudest = 0;
+  for (let i = 0; i < WAVEFORM_PEAKS; i++) {
+    const start = Math.floor((i * length) / WAVEFORM_PEAKS);
+    const end = Math.max(
+      start + 1,
+      Math.floor(((i + 1) * length) / WAVEFORM_PEAKS),
+    );
+    let peak = 0;
+    for (const data of channels) {
+      for (let j = start; j < end && j < length; j++) {
+        const level = Math.abs(data[j]);
+        if (level > peak) peak = level;
+      }
+    }
+    peaks[i] = peak;
+    if (peak > loudest) loudest = peak;
+  }
+  if (loudest > 0) {
+    for (let i = 0; i < WAVEFORM_PEAKS; i++) peaks[i] /= loudest;
+  }
+  return peaks;
+};

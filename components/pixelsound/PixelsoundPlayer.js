@@ -9,10 +9,16 @@ import { Slider, SliderThumb, SliderTrack } from "react-aria-components";
 import Button from "../Button";
 import Loading from "../Loading";
 import Modal from "../Modal";
+import Waveform from "./Waveform";
 import useEventListener from "../../hooks/useEventListener";
 import usePixelsound from "../../hooks/usePixelsound";
 import useResizeObserver from "../../hooks/useResizeObserver";
-import { TRAVERSAL, defaultImage, prepareImage } from "../../utils/pixelsound";
+import {
+  TRAVERSAL,
+  audioPeaks,
+  defaultImage,
+  prepareImage,
+} from "../../utils/pixelsound";
 
 // How the visitor plays the image. Modes other than HOVER are traversals,
 // so their values are passed straight to pixelsound.traverseFrom.
@@ -52,8 +58,8 @@ const SOUND_HINTS = {
     "Red picks a spot in your audio file, green how much of it plays, and blue how fast.",
 };
 
-// Room for the audio position bar, which hangs just below the canvas.
-const SCRUB_GAP = 12;
+// Height of the audio file's waveform, shown below the canvas, in CSS pixels.
+const WAVEFORM_HEIGHT = 40;
 // On very short windows, the canvas stays at least this tall and the page
 // scrolls instead.
 const MIN_HEIGHT = 200;
@@ -99,6 +105,7 @@ const PixelsoundPlayer = () => {
   const [imageName, setImageName] = useState(null);
   const [imageSize, setImageSize] = useState({ width: 48, height: 32 });
   const [audioFile, setAudioFile] = useState(null);
+  const [audioPeaksData, setAudioPeaksData] = useState(null);
   const [sound, setSound] = useState(SOUND.SINE);
   const [playMode, setPlayMode] = useState(PLAY_MODE.HOVER);
   const [volume, setVolume] = useState(0.8);
@@ -116,6 +123,7 @@ const PixelsoundPlayer = () => {
   const bitmapRef = useRef(null);
   const defaultImageRef = useRef(null);
   const audioBytesRef = useRef(null);
+  const audioLoadRef = useRef(0); // Which audio file is current, for its waveform
 
   const { width: containerWidth } = useResizeObserver({ ref: containerRef });
 
@@ -141,8 +149,7 @@ const PixelsoundPlayer = () => {
         window.innerHeight -
           (rect.top + window.scrollY) -
           Math.max(0, below) -
-          footerHeight -
-          SCRUB_GAP,
+          footerHeight,
       ),
     );
     setMaxHeight((prev) => (prev === height ? prev : height));
@@ -238,9 +245,19 @@ const PixelsoundPlayer = () => {
     run(async () => {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const { duration } = await ps.setAudio(bytes);
+      // Only now is this the current file: if loading failed, the previous
+      // file (and its waveform) is still the one playing.
+      const load = ++audioLoadRef.current;
       audioBytesRef.current = bytes;
       setAudioFile({ name: file.name, duration });
       setSound(SOUND.AUDIO);
+      // Draw the waveform when it's ready, without holding up playback. If
+      // the browser can't decode the format, the waveform stays a plain line.
+      setAudioPeaksData(null);
+      audioPeaks(bytes).then(
+        (peaks) => load === audioLoadRef.current && setAudioPeaksData(peaks),
+        () => {},
+      );
     });
 
   const chooseSound = (next) =>
@@ -547,47 +564,51 @@ const PixelsoundPlayer = () => {
 
       {message && <p className="text-sm text-red-700 text-center">{message}</p>}
 
-      <div ref={containerRef} className="w-full flex justify-center">
-        <div
-          className="relative"
-          style={{ width: displayWidth, height: displayHeight }}
-        >
-          <canvas
-            ref={canvasRef}
-            className={`block touch-none ${started ? "cursor-crosshair" : ""}`}
+      {/* The waveform sits outside containerRef, so the height measurement
+          counts it as space below the canvas. */}
+      <div className="w-full flex flex-col items-center gap-2">
+        <div ref={containerRef} className="w-full flex justify-center">
+          <div
+            className="relative"
             style={{ width: displayWidth, height: displayHeight }}
-            onPointerMove={onPointerMove}
-            onPointerDown={onPointerDown}
-            onPointerLeave={onPointerLeave}
-            aria-label="Image to play"
-            role="img"
-          />
-          {/* If the intro is dismissed (Escape) before starting, offer a
+          >
+            <canvas
+              ref={canvasRef}
+              className={`block touch-none ${started ? "cursor-crosshair" : ""}`}
+              style={{ width: displayWidth, height: displayHeight }}
+              onPointerMove={onPointerMove}
+              onPointerDown={onPointerDown}
+              onPointerLeave={onPointerLeave}
+              aria-label="Image to play"
+              role="img"
+            />
+            {/* If the intro is dismissed (Escape) before starting, offer a
               way to start from the canvas. */}
-          {!started && !showIntro && (
-            <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              {loadError ? null : ps && !busy ? (
-                <Button
-                  border
-                  onClick={start}
-                  className="bg-white font-serif text-lg !text-slate-700 hover:!text-slate-900 !border-slate-400 hover:!border-slate-600"
-                >
-                  start
-                </Button>
-              ) : (
-                <Loading className="w-12 h-12" />
-              )}
-            </div>
-          )}
-          {sound === SOUND.AUDIO && (
-            <div className="absolute left-0 right-0 -bottom-2 h-1 bg-slate-100">
-              <div
-                ref={scrubRef}
-                className="absolute top-0 h-full w-0.5 bg-slate-500 opacity-0"
-              />
-            </div>
-          )}
+            {!started && !showIntro && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+                {loadError ? null : ps && !busy ? (
+                  <Button
+                    border
+                    onClick={start}
+                    className="bg-white font-serif text-lg !text-slate-700 hover:!text-slate-900 !border-slate-400 hover:!border-slate-600"
+                  >
+                    start
+                  </Button>
+                ) : (
+                  <Loading className="w-12 h-12" />
+                )}
+              </div>
+            )}
+          </div>
         </div>
+        {sound === SOUND.AUDIO && (
+          <Waveform
+            peaks={audioPeaksData}
+            width={displayWidth}
+            height={WAVEFORM_HEIGHT}
+            markerRef={scrubRef}
+          />
+        )}
       </div>
     </div>
   );
