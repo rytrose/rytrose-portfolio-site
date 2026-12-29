@@ -14,7 +14,7 @@ No test suite is configured.
 
 ## Architecture
 
-This is a Next.js portfolio site with four main pages: home (`/`), projects (`/projects`), about (`/about`), and an interactive graffiti canvas (`/graffiti`).
+This is a Next.js portfolio site with five main pages: home (`/`), projects (`/projects`), about (`/about`), an interactive graffiti canvas (`/graffiti`), and pixelsound (`/pixelsound`).
 
 ### Graffiti Canvas
 
@@ -23,6 +23,15 @@ The most complex feature. Users collaboratively draw on a shared canvas backed b
 Sound synthesis runs through Elementary Audio (`@elemaudio/web-renderer`) with Tone.js for setup. Each brush stroke's HSL color maps to pitch/octave; stroke density maps to note probability. See `utils/sound/GraffitiSound.js`.
 
 Visitor state (paint color, brush settings) is persisted in localStorage via `hooks/useVisitor.js` with a `useReducer` pattern.
+
+### pixelsound
+
+`/pixelsound` runs [pixelsound](https://github.com/rytrose/pixelsound), a Go program compiled to WebAssembly that turns image pixels into sound. Its source is the git submodule `pixelsound/` (clone with `--recursive`, or run `git submodule update --init`); its JS API is documented in `pixelsound/README.md`.
+
+- The build in `public/pixelsound/` (`pixelsound.wasm`, the matching `wasm_exec.js`, `VERSION`) is **committed**, so Vercel needs no Go. `npm run build:pixelsound` rebuilds it (needs Go).
+- `.githooks/pre-commit` (enabled by `npm install` via `core.hooksPath`) rebuilds and stages it whenever the committed submodule pointer doesn't match `VERSION`, and refuses if the submodule checkout is dirty or isn't the staged commit. `predev` only warns.
+- To change pixelsound: edit in `pixelsound/` (`git switch master` first: submodules start detached), commit and push there, then `git add pixelsound` and commit here.
+- `utils/pixelsound.js` loads the runtime once per page load (it can't be restarted) and prepares images; `components/pixelsound/PixelsoundPlayer.js` owns the canvas, input and drawing. Audio starts only from a click (`pixelsound.init()`).
 
 ### State Management
 

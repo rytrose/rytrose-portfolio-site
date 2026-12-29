@@ -581,7 +581,7 @@ const GraffitiCanvas = () => {
           showClose={false}
         >
           <div className="flex flex-col justify-center">
-            <p className="text-md">Would you like to create art?</p>
+            <p className="text-md">Would you like to make art?</p>
             <div className="flex justify-center mt-2">
               {soundLoading ? (
                 <Loading className="w-[24px]" fill="#94a3b8" />

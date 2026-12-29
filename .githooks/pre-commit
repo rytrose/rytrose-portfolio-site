@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Keeps public/pixelsound/ (the committed WASM build) in step with the
+# pixelsound submodule commit being committed. When they differ, rebuilds
+# from the submodule and stages the result into this commit.
+# Bypass once with: git commit --no-verify
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+# git sets GIT_INDEX_FILE (and sometimes GIT_DIR) for hooks. They point at
+# this repo, so clear them for anything that runs inside the submodule, or
+# git there (including Go's VCS stamping) reads this repo's index.
+in_submodule() {
+  (cd pixelsound && env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE -u GIT_PREFIX "$@")
+}
+
+# The submodule commit this commit will point at.
+staged_sha="$(git ls-files --stage -- pixelsound | awk '$1 == "160000" { print $2 }')"
+[[ -n "$staged_sha" ]] || exit 0
+
+if [[ ! -e pixelsound/.git ]]; then
+  echo "pre-commit: pixelsound submodule is not checked out, so its build can't be checked." >&2
+  echo "pre-commit: run: git submodule update --init" >&2
+  exit 1
+fi
+
+expected="$(in_submodule git describe --always "$staged_sha" 2>/dev/null || true)"
+if [[ -z "$expected" ]]; then
+  echo "pre-commit: commit $staged_sha is not in the pixelsound submodule; fetch it there first." >&2
+  exit 1
+fi
+built="$(git show :public/pixelsound/VERSION 2>/dev/null | tr -d '[:space:]' || true)"
+[[ "$built" == "$expected" ]] && exit 0
+
+echo "pre-commit: public/pixelsound is built from '${built:-nothing}', but pixelsound is at $expected; rebuilding."
+
+head_sha="$(in_submodule git rev-parse HEAD)"
+if [[ "$head_sha" != "$staged_sha" ]]; then
+  echo "pre-commit: the pixelsound checkout ($head_sha) is not the commit being committed ($staged_sha)." >&2
+  echo "pre-commit: stage the submodule you want with: git add pixelsound" >&2
+  exit 1
+fi
+if [[ -n "$(in_submodule git status --porcelain)" ]]; then
+  echo "pre-commit: pixelsound has uncommitted changes, so a build wouldn't match $expected." >&2
+  echo "pre-commit: commit (and push) them in pixelsound, then: git add pixelsound" >&2
+  exit 1
+fi
+
+env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE -u GIT_PREFIX scripts/build-pixelsound.sh
+# Staged with git's environment intact, so it lands in this commit's index.
+git add -- public/pixelsound

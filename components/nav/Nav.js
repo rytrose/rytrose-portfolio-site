@@ -54,6 +54,9 @@ const Nav = ({ children }) => {
       <NavLink href="/graffiti" onClick={onLinkClick}>
         graffiti
       </NavLink>
+      <NavLink href="/pixelsound" onClick={onLinkClick}>
+        pixelsound
+      </NavLink>
     </>
   );
 
@@ -156,7 +159,7 @@ const Nav = ({ children }) => {
             <div className="flex items-center justify-center mt-4 [&>*]:text-lg">
               <Socials />
             </div>
-            <p className="mt-4 font-serif text-sm">© 2022, ryan taylor rose</p>
+            <p className="mt-4 font-serif text-sm">© 2026, ryan taylor rose</p>
           </div>
         </div>
       </nav>

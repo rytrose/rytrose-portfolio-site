@@ -13,5 +13,8 @@ export default defineConfig([
     "next-env.d.ts",
     // Vendored, git-ignored build of Fabric.js
     "utils/fabric/fabric.js",
+    // pixelsound submodule (Go) and its committed WASM build
+    "pixelsound/**",
+    "public/pixelsound/**",
   ]),
 ]);

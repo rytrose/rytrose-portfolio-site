@@ -22,6 +22,9 @@ const Modal = ({ open, onClose, children, showClose = true }) => {
       document.body.classList.remove("overflow-hidden");
       // Close dialog after transition ends to permit opacity transition
     }
+    // Callers usually unmount the modal as they close it, so restore page
+    // scrolling on unmount too.
+    return () => document.body.classList.remove("overflow-hidden");
   }, [open, dialogElement]);
 
   useEventListener(
@@ -39,7 +42,7 @@ const Modal = ({ open, onClose, children, showClose = true }) => {
   return (
     <dialog
       ref={dialogRef}
-      className={`flex flex-col transition duration-[400ms] opacity-0 backdrop:bg-slate-800 backdrop:opacity-80 rounded-xl overflow-hidden`}
+      className={`flex flex-col outline-none transition duration-[400ms] opacity-0 backdrop:bg-slate-800 backdrop:opacity-80 rounded-xl overflow-hidden`}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

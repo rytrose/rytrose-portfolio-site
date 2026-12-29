@@ -1,0 +1,3 @@
+[submodule "pixelsound"]
+	path = pixelsound
+	url = https://github.com/rytrose/pixelsound
